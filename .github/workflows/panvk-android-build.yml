@@ -8,12 +8,12 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
-      - name: Install build dependencies
+            - name: Install build dependencies
         run: |
           sudo apt update
           sudo apt install -y \
             git python3 python3-pip python3-setuptools \
-            meson ninja-build pkg-config \
+            ninja-build pkg-config \
             build-essential clang llvm \
             libdrm-dev libexpat1-dev \
             libwayland-dev wayland-protocols \
@@ -23,6 +23,9 @@ jobs:
             libxcb-present-dev libxcb-sync-dev \
             libxcb-xfixes0-dev libxshmfence-dev \
             libzstd-dev zlib1g-dev
+
+          python3 -m pip install --user --upgrade meson
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Clone Mesa
         run: |
