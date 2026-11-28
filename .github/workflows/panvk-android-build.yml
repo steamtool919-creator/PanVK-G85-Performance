@@ -76,7 +76,6 @@ jobs:
             -Dvulkan-drivers=panfrost \
             -Dplatforms=x11 \
             -Dllvm=disabled \
-            -Dclc=disabled
 
       - name: Verify configuration
         run: |
