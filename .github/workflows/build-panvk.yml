@@ -1,0 +1,73 @@
+name: PanVK G85 - Android ARM64 Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Install build dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y \
+            git \
+            python3 \
+            python3-pip \
+            python3-setuptools \
+            meson \
+            ninja-build \
+            pkg-config \
+            build-essential \
+            flex \
+            bison \
+            libdrm-dev \
+            libwayland-dev \
+            wayland-protocols \
+            libx11-dev \
+            libxext-dev \
+            libxfixes-dev \
+            libxcb1-dev \
+            libxcb-dri3-dev \
+            libxcb-present-dev \
+            libxcb-sync-dev \
+            libxcb-xfixes0-dev \
+            libxcb-randr0-dev \
+            libxcb-shm0-dev \
+            libxcb-dri2-0-dev \
+            libxcb-glx0-dev \
+            libxcb-dri3-dev \
+            zlib1g-dev \
+            libzstd-dev \
+            libexpat1-dev \
+            libffi-dev
+
+      - name: Checkout Mesa
+        run: |
+          git clone --depth 1 https://gitlab.freedesktop.org/mesa/mesa.git mesa
+
+      - name: Inspect PanVK source
+        working-directory: mesa
+        run: |
+          echo "=== Mesa revision ==="
+          git rev-parse HEAD
+
+          echo "=== Panfrost Vulkan source ==="
+          ls src/panfrost
+
+          echo "=== PanVK source files ==="
+          find src/panfrost -maxdepth 3 -type f | head -100
+
+      - name: Save inspection report
+        run: |
+          mkdir -p report
+          git -C mesa rev-parse HEAD > report/mesa-commit.txt
+          find mesa/src/panfrost -maxdepth 3 -type f \
+            > report/panfrost-files.txt
+
+      - name: Upload inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: PanVK-G85-Build-Inspection
+          path: report/
