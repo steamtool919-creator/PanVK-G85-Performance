@@ -53,8 +53,9 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Install Bindgen
-        run: |
-          sudo apt install -y bindgen
+  run: |
+    cargo install bindgen-cli --version 0.71.1 --locked
+    echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
 
       - name: Verify tools
         run: |
@@ -77,11 +78,12 @@ jobs:
             -Dplatforms=x11 \
             -Dllvm=disabled \
 
-      - name: Verify configuration
-        run: |
-          cd mesa
-          meson configure build
-          ninja -C build -t targets > ../targets.txt
+      - name: Verify tools
+  run: |
+    meson --version
+    ninja --version
+    clang --version
+    bindgen --version
 
       - name: Generate report
         if: always()
