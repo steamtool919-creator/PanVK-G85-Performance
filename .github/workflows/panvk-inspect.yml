@@ -1,0 +1,44 @@
+name: PanVK G85 - Driver Inspection
+
+on:
+  workflow_dispatch:
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Install inspection tools
+        run: |
+          sudo apt update
+          sudo apt install -y git python3 meson ninja-build pkg-config
+
+      - name: Clone Mesa
+        run: |
+          git clone --depth 1 https://gitlab.freedesktop.org/mesa/mesa.git mesa
+
+      - name: Inspect Panfrost and PanVK
+        run: |
+          cd mesa
+          echo "=== Mesa commit ==="
+          git log -1 --oneline
+          echo "=== Panfrost/PanVK directories ==="
+          find src -maxdepth 3 -type d | grep -E 'panfrost|panvk' || true
+          echo "=== Vulkan driver references ==="
+          grep -R -n -m 20 "panvk" src/mesa src/gallium 2>/dev/null || true
+          echo "=== Panfrost references ==="
+          grep -R -n -m 20 "Panfrost" src/mesa src/gallium 2>/dev/null || true
+
+      - name: Save inspection report
+        run: |
+          mkdir -p report
+          cd mesa
+          git log -1 --oneline > ../report/mesa-commit.txt
+          git rev-parse HEAD >> ../report/mesa-commit.txt
+          find src -maxdepth 3 -type d | grep -E 'panfrost|panvk' > ../report/directories.txt || true
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: PanVK-G85-Inspection
+          path: report/￼Enter
