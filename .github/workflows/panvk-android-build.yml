@@ -53,8 +53,7 @@ jobs:
             -Dgallium-drivers= \
             -Dvulkan-drivers=panfrost \
             -Dplatforms=x11 \
-            -Dllvm=disabled \
-            -Dclc=disabled
+            -Dllvm=disabled
 
       - name: Verify configuration
         run: |
