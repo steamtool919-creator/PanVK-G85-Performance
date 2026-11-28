@@ -3,6 +3,9 @@ name: PanVK G85 - Build Configuration Test
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build_test:
     runs-on: ubuntu-24.04
@@ -13,32 +16,52 @@ jobs:
 
       - name: Install dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            git python3 python3-pip python3-setuptools pipx cargo rustc \
-            ninja-build pkg-config build-essential clang llvm \
-            libdrm-dev libexpat1-dev libwayland-dev wayland-protocols \
-            libx11-dev libxext-dev libxfixes-dev libxrandr-dev \
-            libxcb-glx0-dev libxcb-dri2-0-dev libxcb-dri3-dev \
-            libxcb-present-dev libxcb-sync-dev libxcb-xfixes0-dev \
-            libxshmfence-dev libzstd-dev zlib1g-dev
+          sudo apt update
+          sudo apt install -y \
+            git \
+            python3 \
+            python3-pip \
+            python3-setuptools \
+            ninja-build \
+            pkg-config \
+            build-essential \
+            clang \
+            libdrm-dev \
+            libx11-dev \
+            libxext-dev \
+            libxfixes-dev \
+            libxcb-present-dev \
+            libxcb-sync-dev \
+            libxcb-dri2-0-dev \
+            libxcb-dri3-dev \
+            libxcb-glx0-dev \
+            libxcb-xfixes0-dev \
+            libxcb-randr0-dev \
+            libxcb-shm0-dev \
+            libxcb-xvmc-dev \
+            libxcb1-dev \
+            libxrandr-dev \
+            libwayland-dev \
+            wayland-protocols \
+            zlib1g-dev \
+            libzstd-dev \
+            bison \
+            flex
 
       - name: Install Meson
         run: |
-          pipx install meson
+          python3 -m pip install --user --break-system-packages meson
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Install Bindgen
         run: |
-          cargo install bindgen-cli
-          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          sudo apt install -y bindgen
 
       - name: Verify tools
         run: |
           meson --version
           ninja --version
           clang --version
-          bindgen --version
 
       - name: Clone Mesa
         run: |
@@ -53,7 +76,8 @@ jobs:
             -Dgallium-drivers= \
             -Dvulkan-drivers=panfrost \
             -Dplatforms=x11 \
-            -Dllvm=disabled
+            -Dllvm=disabled \
+            -Dclc=disabled
 
       - name: Verify configuration
         run: |
@@ -65,20 +89,13 @@ jobs:
         if: always()
         run: |
           mkdir -p report
-          {
-            echo "PanVK configuration test report"
-            meson --version || true
-            bindgen --version || true
-            git -C mesa rev-parse HEAD || true
-          } > report/result.txt
-          cp targets.txt report/targets.txt 2>/dev/null || true
-          cp mesa/build/meson-info/intro-buildoptions.json report/ 2>/dev/null || true
-          cp mesa/build/meson-logs/meson-log.txt report/ 2>/dev/null || true
+          cp mesa/build/meson-info/intro-buildoptions.json report/ || true
+          cp targets.txt report/ || true
+          echo "Configuration test completed" > report/result.txt
 
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: PanVK-Build-Configuration-Report
-          path: report/
-          if-no-files-found: warn
+          path: report/￼Enter
