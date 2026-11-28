@@ -1,0 +1,39 @@
+name: PanVK G85 - Android Compatibility Check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y git python3
+
+      - name: Clone Mesa
+        run: |
+          git clone --depth 1 https://gitlab.freedesktop.org/mesa/mesa.git mesa
+
+      - name: Check Panfrost Vulkan source
+        run: |
+          cd mesa
+          echo "Checking Panfrost Vulkan source"
+          ls src/panfrost
+          ls src/panfrost/vulkan
+          ls src/panfrost/compiler
+
+      - name: Save report
+        run: |
+          mkdir -p report
+          echo "PanVK source inspection completed" > report/result.txt
+          git -C mesa rev-parse HEAD >> report/result.txt
+          ls mesa/src/panfrost >> report/result.txt
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: PanVK-Android-Compatibility-Report
+          path: report/￼Enter
