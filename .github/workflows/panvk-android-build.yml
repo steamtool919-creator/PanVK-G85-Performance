@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-test:
+  build_test:
     runs-on: ubuntu-24.04
 
     steps:
