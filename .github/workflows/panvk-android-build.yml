@@ -41,12 +41,12 @@ jobs:
             libxcb-xfixes0-dev \
             libxshmfence-dev \
             libzstd-dev \
-            zlib1g-dev
+            zlib1g-dev \
+            bindgen
 
       - name: Install Meson
         run: |
           pipx install meson
-          pipx ensurepath
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Verify tools
@@ -54,6 +54,7 @@ jobs:
           meson --version
           ninja --version
           clang --version
+          bindgen --version
 
       - name: Clone Mesa
         run: |
