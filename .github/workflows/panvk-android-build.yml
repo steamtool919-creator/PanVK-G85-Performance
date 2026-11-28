@@ -40,7 +40,6 @@ jobs:
             libxcb-xfixes0-dev \
             libxcb-randr0-dev \
             libxcb-shm0-dev \
-            libxcb-xvmc-dev \
             libxcb1-dev \
             libxrandr-dev \
             libwayland-dev \
