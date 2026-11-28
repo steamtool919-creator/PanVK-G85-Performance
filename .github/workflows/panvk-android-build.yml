@@ -1,4 +1,4 @@
-name: PanVK G85 - Build Configuration Test
+name: PanVK G85 Android Build
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 jobs:
-  build_test:
+  build:
     runs-on: ubuntu-24.04
 
     steps:
@@ -16,8 +16,8 @@ jobs:
 
       - name: Install dependencies
         run: |
-          sudo apt update
-          sudo apt install -y \
+          sudo apt-get update
+          sudo apt-get install -y \
             git \
             python3 \
             python3-pip \
@@ -26,6 +26,8 @@ jobs:
             pkg-config \
             build-essential \
             clang \
+            rustc \
+            cargo \
             libdrm-dev \
             libx11-dev \
             libxext-dev \
@@ -38,6 +40,7 @@ jobs:
             libxcb-xfixes0-dev \
             libxcb-randr0-dev \
             libxcb-shm0-dev \
+            libxcb-xvmc-dev \
             libxcb1-dev \
             libxrandr-dev \
             libwayland-dev \
@@ -45,23 +48,25 @@ jobs:
             zlib1g-dev \
             libzstd-dev \
             bison \
-            flex
+            flex \
+            bindgen
 
       - name: Install Meson
         run: |
           python3 -m pip install --user --break-system-packages meson
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Install Bindgen
-  run: |
-    cargo install bindgen-cli --version 0.71.1 --locked
-    echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Install bindgen-cli
+        run: |
+          cargo install bindgen-cli --locked
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
 
       - name: Verify tools
         run: |
           meson --version
           ninja --version
           clang --version
+          bindgen --version
 
       - name: Clone Mesa
         run: |
@@ -76,14 +81,13 @@ jobs:
             -Dgallium-drivers= \
             -Dvulkan-drivers=panfrost \
             -Dplatforms=x11 \
-            -Dllvm=disabled \
+            -Dllvm=disabled
 
-      - name: Verify tools
-  run: |
-    meson --version
-    ninja --version
-    clang --version
-    bindgen --version
+      - name: Verify configuration
+        run: |
+          cd mesa
+          meson configure build
+          ninja -C build -t targets > ../targets.txt
 
       - name: Generate report
         if: always()
